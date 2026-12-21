@@ -183,7 +183,7 @@ footer{margin-top:26px;text-align:center;font-size:12px;color:var(--muted);line-
 </head>
 <body>
 <main class="shell">
-<header><div class="brand"><div class="disc-logo" aria-hidden="true"></div><div><h1>__TITLE__</h1><p class="sub"><span id="dbStamp">Feurio</span> <button id="refreshDB" style="background:transparent;border:1px solid var(--line);padding:5px 10px;border-radius:9px">Neu laden</button></p></div></div>
+<header><div class="brand"><div class="disc-logo" aria-hidden="true"></div><div><h1>__TITLE__</h1><p class="sub"><span id="dbStamp">Feurio</span></p></div></div>
 <section class="metrics" aria-label="Sammlung im Überblick">
 <div class="metric"><span>CDs</span><b id="totalAlbums">–</b></div>
 <div class="metric"><span>Musiktitel</span><b id="totalTracks">–</b></div>
@@ -522,7 +522,6 @@ async function boot(automatic=false){
     if(busy)return;
     busy=true;
     clearTimeout(pollTimer);
-    $('refreshDB').disabled=true;
     try{
         if(!automatic){
             $('startup').hidden=false;
@@ -575,11 +574,9 @@ async function boot(automatic=false){
     }catch(e){$('startup').hidden=false;$('startup').textContent=(initialized?'Alter Stand. ':'')+(e?.message||e)}
     finally{
         busy=false;
-        $('refreshDB').disabled=false;
         if(checkSeconds>0)pollTimer=setTimeout(()=>boot(true),Math.max(10,checkSeconds)*1000);
     }
 }
-$('refreshDB').onclick=()=>boot(false);
 setTimeout(boot,0);
 </script>
 </body></html>
