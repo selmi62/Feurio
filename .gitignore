@@ -1,0 +1,4 @@
+*.cdb
+*.bak
+CoverCache/
+*.hash

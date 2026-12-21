@@ -1,0 +1,13 @@
+{
+    "id": "{7C1D1213-7944-4D99-BCF8-67B8DE9653DB}",
+    "name": "Feurio",
+    "type": 3,
+    "vendor": "",
+    "aliases": [
+        "Feurio CD-Archiv"
+    ],
+    "parentRequirements": [],
+    "childRequirements": [],
+    "implemented": [],
+    "prefix": "FEURIO"
+}

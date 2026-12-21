@@ -1,0 +1,82 @@
+{
+    "elements": [
+        {
+            "type": "ValidationTextBox",
+            "name": "Title",
+            "caption": "Titel der Kachel"
+        },
+        {
+            "type": "Label",
+            "caption": "Feurio · Datenbank auf dem Symcon-Server"
+        },
+        {
+            "type": "ValidationTextBox",
+            "name": "Directory",
+            "caption": "Ordner auf dem Server",
+            "width": "95%"
+        },
+        {
+            "type": "Label",
+            "caption": "Beispiel lokal  C:\\CDArchiv\\Feurio"
+        },
+        {
+            "type": "Label",
+            "caption": "Beispiel Netzwerk  \\\\PC\\Musikfreigabe\\Feurio"
+        },
+        {
+            "type": "ValidationTextBox",
+            "name": "Database",
+            "caption": "Dateiname"
+        },
+        {
+            "type": "ValidationTextBox",
+            "name": "Covers",
+            "caption": "CoverCache (optional)",
+            "width": "95%"
+        },
+        {
+            "type": "Label",
+            "caption": "Beispiel CoverCache  C:\\CDArchiv\\CoverCache"
+        }
+    ],
+    "actions": [
+        {
+            "type": "Label",
+            "caption": "Ordner wählen · Pfad oben eintragen oder leer lassen, um Laufwerke anzuzeigen."
+        },
+        {
+            "type": "Button",
+            "caption": "Ordner durchsuchen",
+            "onClick": "FEURIO_Browse($id, $Directory);"
+        },
+        {
+            "type": "Select",
+            "name": "Picker",
+            "caption": "Unterordner oder Datei",
+            "width": "95%",
+            "options": [
+                {
+                    "caption": "Zuerst Ordner durchsuchen",
+                    "value": ""
+                }
+            ],
+            "onChange": "FEURIO_Choose($id, $Picker);"
+        },
+        {
+            "type": "Label",
+            "caption": "Auswahl oben kontrollieren und Änderungen übernehmen. Die Prüfung verwendet den gespeicherten Pfad."
+        },
+        {
+            "type": "Button",
+            "caption": "Gespeicherte Datenbank prüfen",
+            "onClick": "FEURIO_CheckDatabase($id);"
+        }
+    ],
+    "status": [
+        {
+            "code": 201,
+            "icon": "error",
+            "caption": "Keine lesbare Feurio-Datenbank"
+        }
+    ]
+}
