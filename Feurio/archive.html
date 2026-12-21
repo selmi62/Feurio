@@ -513,12 +513,34 @@ async function readData(query){
         requestAction('Archive',JSON.stringify({...query,id}));
     });
 }
-async function boot(){
+const checkSeconds=/* INTERVAL */60;
+let busy=false,loadedDigest='',pollTimer;
+async function metadata(){
+    return JSON.parse(atob(await readData({info:'1'})));
+}
+async function boot(automatic=false){
+    if(busy)return;
+    busy=true;
+    clearTimeout(pollTimer);
     $('refreshDB').disabled=true;
-    $('startup').hidden=false;
-    $('startup').textContent='Datenbank öffnen …';
     try{
-        const meta=JSON.parse(atob(await readData({info:'1'})));
+        if(!automatic){
+            $('startup').hidden=false;
+            $('startup').textContent='Datenbank öffnen …';
+        }
+        const meta=await metadata();
+        if(automatic && initialized && meta.digest===loadedDigest){
+            $('startup').hidden=true;
+            return;
+        }
+        $('startup').hidden=false;
+        if(automatic){
+            $('startup').textContent='Neue Datei erkannt · prüfe Kopierstand …';
+            await new Promise(resolve=>setTimeout(resolve,5000));
+            const stable=await metadata();
+            if(stable.digest!==meta.digest || stable.version!==meta.version)
+                throw Error('Kopiervorgang läuft. Erneute Prüfung folgt.');
+        }
         const decoder=new TextDecoder('windows-1252');
         const chunks=[];
         for(let i=0;i*meta.block<meta.size;i++){
@@ -529,6 +551,10 @@ async function boot(){
             for(let j=0;j<bytes.length;j++)bytes[j]=binary.charCodeAt(j);
             chunks.push(decoder.decode(bytes));
         }
+        const finalState=await metadata();
+        if(finalState.digest!==meta.digest || finalState.version!==meta.version)
+            throw Error('Datei während des Ladens geändert.');
+        const genre=$('genre').value;
         const next=archiveRows(parseFeurio(chunks.join('')));
         if(initialized){
             closeAlbum();
@@ -543,11 +569,17 @@ async function boot(){
         prepare();
         if(!initialized){setup();initialized=true}
         $('startup').hidden=true;
-        setMode('albums');
-    }catch(e){$('startup').textContent=(initialized?'Alter Stand. ':'')+(e?.message||e)}
-    finally{$('refreshDB').disabled=false}
+        if(genre && Array.from($('genre').options).some(o=>o.value===genre))$('genre').value=genre;
+        setMode(mode);
+        loadedDigest=meta.digest;
+    }catch(e){$('startup').hidden=false;$('startup').textContent=(initialized?'Alter Stand. ':'')+(e?.message||e)}
+    finally{
+        busy=false;
+        $('refreshDB').disabled=false;
+        if(checkSeconds>0)pollTimer=setTimeout(()=>boot(true),Math.max(10,checkSeconds)*1000);
+    }
 }
-$('refreshDB').onclick=boot;
+$('refreshDB').onclick=()=>boot(false);
 setTimeout(boot,0);
 </script>
 </body></html>

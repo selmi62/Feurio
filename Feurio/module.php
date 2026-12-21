@@ -8,6 +8,7 @@ class Feurio extends IPSModuleStrict
     public function Create(): void
     {
         parent::Create();
+        $this->RegisterPropertyInteger('CheckSeconds', 60);
         $this->SetVisualizationType(INSTANCE_VISUALIZATION_TYPE_HTML_FULLSCREEN);
         $this->RegisterPropertyString('Title', 'Feurio CD-Archiv');
         $this->RegisterPropertyString('Directory', '');
@@ -93,6 +94,7 @@ class Feurio extends IPSModuleStrict
         $reader = file_get_contents(__DIR__ . '/reader.js');
         return strtr($html, [
             '/* FEURIO_READER */'=>$reader,
+            '/* INTERVAL */60'=>(string)max(0, min(86400, $this->ReadPropertyInteger('CheckSeconds'))),
 
             '__TITLE__'=>htmlspecialchars($this->ReadPropertyString('Title'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
         ]);
@@ -127,8 +129,11 @@ class Feurio extends IPSModuleStrict
         if (!$info) return [503,'',''];
         [$file, $size, $version] = $info;
         if (isset($q['info'])) {
+            // Only metadata requests scan the complete file, never individual blocks.
+            $digest = @hash_file('sha256', $file);
+            if (!$digest || ($this->info()[2] ?? '') !== $version) return [409,'',''];
             return [200,'application/json',json_encode([
-                'size'=>$size, 'version'=>$version, 'block'=>self::BLOCK,
+                'digest'=>$digest, 'size'=>$size, 'version'=>$version, 'block'=>self::BLOCK,
                 'mtime'=>filemtime($file), 'covers'=>trim($this->ReadPropertyString('Covers')) !== ''
             ])];
         }

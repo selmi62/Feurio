@@ -37,6 +37,17 @@
         {
             "type": "Label",
             "caption": "Beispiel CoverCache  C:\\CDArchiv\\CoverCache"
+        },
+        {
+            "type": "NumberSpinner",
+            "name": "CheckSeconds",
+            "caption": "Prüfintervall in Sekunden",
+            "minimum": 0,
+            "maximum": 86400
+        },
+        {
+            "type": "Label",
+            "caption": "0 schaltet die automatische Prüfung aus. Das kürzeste aktive Intervall beträgt 10 Sekunden."
         }
     ],
     "actions": [
