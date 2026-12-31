@@ -2,6 +2,10 @@
 
 Durchsuche deine persönliche Feurio-Datenbank in der Kachelvisualisierung von Symcon 10. Die HTML-SDK-Kachel zeigt CD-Sammlung, Musiktitel, Statistik, Zusatzinfos und optional vorhandene Cover. Sie liest die CDB direkt und schreibt keine Änderungen in die Sammlung.
 
+## Touch-Version mit manuellem Import
+
+Die [Wiederherstellungsanleitung und die Installationsdateien](https://github.com/selmi62/Feurio/tree/touch-manuell#readme) für HausCDArchiv befinden sich im Zweig `touch-manuell`. Diese separate Version enthält eine Schweizer Bildschirmtastatur und den Windows-Helfer für den Import auf Tastendruck. Die persönliche Datenbank muss separat gesichert werden.
+
 ## Einrichten
 
 1. Feurio schliessen und **db_personal.cdb** auf den Symcon-Server kopieren. Ein möglicher Quellordner auf Windows ist `%LOCALAPPDATA%\VirtualStore\Program Files (x86)\Feurio`. Die Datei im Installationsverzeichnis kann älter sein.
