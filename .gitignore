@@ -1,4 +1,8 @@
 *.cdb
 *.bak
-CoverCache/
-*.hash
+*.log
+*.request
+*.status
+config.json
+__pycache__/
+FeurioSync-Backup/

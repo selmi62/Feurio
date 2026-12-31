@@ -1,32 +1,25 @@
-# Feurio für Symcon
+# Feurio Touch mit manuellem Import
 
-Durchsuche deine persönliche Feurio-Datenbank in der Kachelvisualisierung von Symcon 10. Die HTML-SDK-Kachel zeigt CD-Sammlung, Musiktitel, Statistik, Zusatzinfos und optional vorhandene Cover. Sie liest die CDB direkt und schreibt keine Änderungen in die Sammlung.
+Diese Version enthält die Symcon-10-Bibliothek HausCDArchiv und den Windows-Helfer FeurioSync. Die Sammlung selbst gehört in eine separate private Sicherung. Auch die Symcon-Konfiguration mit Objektbaum und Raster muss separat gesichert werden.
 
-## Einrichten
+## Wiederherstellung auf dem Symcon-Server
 
-1. Feurio schliessen und **db_personal.cdb** auf den Symcon-Server kopieren. Ein möglicher Quellordner auf Windows ist `%LOCALAPPDATA%\VirtualStore\Program Files (x86)\Feurio`. Die Datei im Installationsverzeichnis kann älter sein.
-2. In Symcon über Module Control die Bibliothek `https://github.com/selmi62/Feurio.git` einbinden und eine Instanz **Feurio** anlegen.
-3. Im Instanzformular **Ordner durchsuchen** wählen. Ein leeres Ordnerfeld zeigt die Laufwerke des Servers. Einen Unterordner und dann die gewünschte CDB auswählen. Alternativ den Ordner direkt eintragen. Die Auswahl ändert zunächst nur das Formular.
-4. Änderungen übernehmen und **Gespeicherte Datenbank prüfen** drücken. Die Prüfung kontrolliert die Lesbarkeit und den Feurio-Listenkopf. Beim Öffnen prüft der Leser die einzelnen Datensätze.
-5. Die **Instanz** in der Kachelvisualisierung anzeigen. Für eine kleine Kachel steht die Vollbildansicht zur Verfügung. Eine bestehende Web-Content-Variable kann nach dem Test durch die Instanz ersetzt werden.
+1. Das [ZIP dieses Zweigs](https://github.com/selmi62/Feurio/archive/refs/heads/touch-manuell.zip) herunterladen und entpacken. Bestehende Moduldateien und beide Datenbanken vor einem Austausch sichern.
+2. Eine gültige Kopie von `db_personal.cdb` aus der privaten Sicherung unter `C:\CDArchiv\db_personal.cdb` bereitstellen. Bei einer Erstinstallation kann die Datei bei geschlossenem Feurio vom PC kopiert werden. Eine vorhandene neuere Sammlung zuerst vergleichen. Für Symcon muss die Datei lesbar und der Ordner für die Importaufträge beschreibbar sein.
+3. Bei einer lokalen Installation den Ordner `HausCDArchiv` unter dem Symcon-Kernelverzeichnis in `modules` anlegen. Darin müssen direkt `library.json`, `LICENSE` und der Unterordner `Archiv` mit seinen vier Dateien liegen. Keine zusätzliche ZIP-Verzeichnisebene kopieren. Nur eine Kopie der Bibliothek installieren. Über Module Control die Bibliothek HausCDArchiv neu laden, bei Bedarf beim nächsten geplanten Symcon-Start einlesen lassen.
+4. Die wiederhergestellte Instanz HausCDArchiv verwenden oder zentral eine Instanz „Feurio Touch · Manueller Import“ anlegen. Vorgaben sind `C:/CDArchiv`, `db_personal.cdb` und `CheckSeconds=0`. Auf der Touch-Seite nur die Instanz verlinken, den Symcon-Titel und den Maximierungspfeil ausblenden. Im Querformat 12 × 6 Rasterfelder verwenden. Die Suche und die Detailansicht funktionieren bereits mit der Serverkopie.
 
-| Einstellung | Beispiel |
-| --- | --- |
-| Titel der Kachel | Mein CD-Archiv |
-| Ordner auf dem Server | `C:\CDArchiv\Feurio` |
-| Dateiname | `db_personal.cdb` |
-| CoverCache (optional) | `C:\CDArchiv\CoverCache` |
+## Feurio-PC
 
-Für eine Netzwerkfreigabe den UNC-Ordner eintragen, etwa `\\PC\Musikfreigabe\Feurio`. Massgeblich sind die Leserechte des Symcon-Dienstes. Laufwerksbuchstaben des angemeldeten Desktop-Benutzers können dort fehlen.
+1. Python ab 3.10 mit pythonw.exe und dem Befehl python installieren. Die Aufgabe läuft im Konto des Feurio-Benutzers nach dessen Windows-Anmeldung. PC und Server brauchen übereinstimmende Uhrzeiten.
+2. Quelle ist `%LOCALAPPDATA%\VirtualStore\Program Files (x86)\Feurio\db_personal.cdb`. Der Benutzer muss unter `\\server\CDArchiv` auf denselben Serverordner zugreifen und dort Dateien erstellen und ersetzen können. Nur vertrauenswürdigen Konten Zugriff gewähren. Bei abweichendem Servernamen den Zielpfad in Windows/setup.py und Windows/sync.py gleich anpassen.
+3. Im entpackten Ordner Windows mit `python -B setup.py --check` die Dateien ohne Installation prüfen. Eine vorhandene Aufgabe FeurioSync zuerst prüfen. Wenn sie bereits den manuellen Helfer ausführt, ist keine Neuinstallation nötig. Bei Ersatz den Ordner `%LOCALAPPDATA%\FeurioSync` und die Aufgabe sichern. Nur bei der eigenen bisherigen Aufgabe Entfernen.cmd verwenden.
+4. Installieren.cmd als normaler Benutzer ausführen und nach der Vorprüfung mit JA bestätigen. Die Aufgabe FeurioSync startet sofort. Im Protokoll `%LOCALAPPDATA%\FeurioSync\sync.log` sollte „Manueller Modus“ erscheinen.
 
-## Aktualisieren und Datenschutz
+## Funktion prüfen
 
-Bei einer Serverkopie nach Änderungen die geschlossene CDB erneut kopieren, möglichst unter einem temporären Namen und erst nach vollständiger Übertragung austauschen. Beim Öffnen liest die Kachel den aktuellen Stand. Die geöffnete Kachel prüft standardmässig alle 60 Sekunden den Dateiinhalt per SHA-256. Dafür liest der Server die Datei pro geöffneter Kachel vollständig. Bei Änderungen vergleicht die Kachel nach fünf Sekunden erneut und kontrolliert den Stand nochmals nach der Übertragung. Sie behält Ansicht, Suche und weiterhin vorhandene Filterwerte. Bei Fehlern erfolgt ein neuer Versuch im nächsten Intervall. Die Kopie vom Desktop auf den Server bleibt ein eigener Schritt. Das Intervall lässt sich im Instanzformular einstellen (0 deaktiviert, mindestens 10 Sekunden bei aktiver Prüfung). Nach einer Änderung die Kachel neu öffnen. Bei einer fehlgeschlagenen Aktualisierung bleibt die zuvor geladene Sammlung sichtbar.
+Die CD-Sammlung am Touch öffnen und ins Suchfeld tippen. Die Schweizer QWERTZ-Tastatur unterstützt Umlaute und Sonderzeichen. „Fertig“ schliesst sie. Unter „Filter & Sortierung“ gibt es eine zweite Suche für Extra-Infos. Die Darstellung verwendet keine Cover.
 
-Die Kachel lädt die vollständige Datei einschliesslich persönlicher Notizen über das HTML-SDK. Nur berechtigten Personen Zugriff auf die Instanz geben. Das Modul registriert keinen WebHook und hat keine eigene PIN. Alte WebHooks und Skripte bleiben unabhängig davon bestehen.
+Feurio nach der Eingabe speichern und möglichst schliessen. „Feurio importieren“ sendet einen kurz gültigen Auftrag über FeurioTouch.request. Der Helfer liefert die Antwort in FeurioTouch.status. Bei identischen Dateien erscheint „Bereits aktuell“. Bei ausgeschaltetem PC bleibt der Serverstand verfügbar. Nach der Anmeldung erneut tippen. Es gibt keinen automatischen Datenabgleich.
 
-Der Leser erwartet das Windows-1252-Textformat mit `<LIST>`, CD-Köpfen und mit `$` abgeschlossenen Datensätzen. Die Ansicht wird im Browser aufgebaut. Bei grossen Sammlungen benötigt jedes geöffnete Gerät Arbeitsspeicher und überträgt die Datei beim Laden erneut. Der optionale CoverCache verwendet die vorhandene Struktur mit `active.txt`, Generationsordner und JPEG-Vorschaubildern bis 250000 Bytes. Das Modul erzeugt keine neuen Cover.
-
-## Entwicklung
-
-`node tests/reader.test.js` prüft den Leser mit synthetischen Daten. Für den Funktionstest in Symcon Ordnerauswahl, Lesetest, Vollbild, Suche, erneutes Laden und Cover prüfen. Die drei Branches starten mit demselben Stand.
+Der Helfer liest die PC-Datei unverändert, prüft die Datensätze und stoppt bei fehlenden bisherigen CD-Kennungen. Auch Änderungen an vorhandenen CDs werden beim Import übernommen. Vor dem Ersetzen legt er eine Kopie in FeurioSync-Backup auf dem Server an. Bei Bedarf eine geprüfte Sicherung bei gestopptem Helfer als db_personal.cdb wiederherstellen. Den PC-Stand vor dem nächsten Import vergleichen.

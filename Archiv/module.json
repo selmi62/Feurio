@@ -1,0 +1,14 @@
+{
+  "id": "{635052F2-9393-4238-965F-66FC023B67D4}",
+  "name": "HausCDArchiv",
+  "type": 3,
+  "vendor": "",
+  "aliases": [
+    "Feurio Touch \u00b7 Manueller Import"
+  ],
+  "parentRequirements": [],
+  "childRequirements": [],
+  "implemented": [],
+  "prefix": "HHCD",
+  "url": ""
+}
